@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795653405977,
+      "tag": "0000_absent_korvac",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795657415094,
+      "tag": "0001_uneven_leper_queen",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795657952146,
+      "tag": "0002_burly_lord_hawal",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,65 +1,34 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
+import { PlaygroundCursor } from "@/components/playground-cursor";
+import { DraggableSticker } from "@/components/draggable-sticker";
+
+const projects = [
+  ["Ruang Fokus", "Workspace minimal untuk tim kecil yang ingin kerja fokus tanpa ribut.", "lime", "FOKUS™", ["Next.js", "TypeScript", "Postgres"]],
+  ["Pasar Rupa", "Etalase online buat brand independen lokal, dari browse sampai checkout.", "hot", "✳", ["React", "Stripe", "Tailwind"]],
+  ["Signal Studio", "Dashboard yang mengubah metrik produk jadi keputusan yang bisa ditindaklanjuti.", "blue", "DATA IN MOTION", ["Node.js", "Charts", "API"]],
+  ["Type Playground", "Alat kecil buat bereksperimen dengan tipografi di browser.", "orange", "TYPE PLAY", ["JavaScript", "Canvas", "CSS"]],
+] as const;
+
+const skills = ["TypeScript ↗", "React", "Next.js", "Node.js", "PostgreSQL", "Drizzle ORM", "Tailwind CSS", "Figma", "Git & GitHub", "REST API"];
 
 export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+  const [pinkTheme, setPinkTheme] = useState(false);
+  const [openProject, setOpenProject] = useState<number | null>(null);
+  const [remote, setRemote] = useState<{ profile: { name: string; tagline: string; bio: string; photoUrl: string | null } | null; projects: { title: string; description: string; tech: string[]; coverUrl: string | null }[] } | null>(null);
+  useEffect(() => { fetch("/api/portfolio").then(response => response.ok ? response.json() : null).then(data => data && setRemote(data)).catch(() => undefined); }, []);
+  const visibleProjects = remote?.projects.length ? remote.projects.map((project, index) => [project.title, project.description, ["lime", "hot", "blue", "orange"][index % 4], ["FOKUS™", "✳", "DATA IN MOTION", "TYPE PLAY"][index % 4], project.tech, project.coverUrl] as const) : projects.map(project => [...project, null] as const);
+  return <div style={pinkTheme ? { "--acid": "#ff5a91", "--pink": "#d7ff38" } as React.CSSProperties : undefined}><PlaygroundCursor />
+    <header className="topbar"><a className="brand" href="#top" aria-label="Ke atas"><span>RA</span></a><nav className="navlinks" aria-label="Navigasi utama"><a href="#projects">Proyek</a><a href="#about">Tentang</a><a href="#contact">Kontak</a><button className="theme" onClick={() => setPinkTheme(!pinkTheme)}>Tema: {pinkTheme ? "pink" : "neon"}</button></nav></header>
+    <main id="top">
+      <section className="hero"><div className="label">PORTOFOLIO 2026 / FULLSTACK DEVELOPER</div><h1><span>{(remote?.profile?.name ?? "RASYID ABQARI HASIBUAN").split(" ").slice(0, 1)}</span><span className="indent">{(remote?.profile?.name ?? "RASYID ABQARI HASIBUAN").split(" ").slice(1, 2)}</span><span>{(remote?.profile?.name ?? "RASYID ABQARI HASIBUAN").split(" ").slice(2).join(" ")}<span style={{ color: "var(--pink)" }}>.</span></span></h1><p className="intro">{remote?.profile?.tagline ?? <>Aku merancang dan membangun produk digital yang <strong>berguna, cepat, dan punya karakter.</strong></>}</p><div className="hero-cta"><a className="button" href="#projects">Lihat karya ↘</a><span className="label">Tersedia untuk proyek baru ↗</span></div><DraggableSticker className="circle">BUILD<br />THINGS<br />THAT MATTER</DraggableSticker><DraggableSticker className="note">KODE RAPI, IDE LIAR ↗</DraggableSticker><div className="star">✳</div></section>
+      <div className="marquee"><div className="marquee-track">{Array.from({ length: 2 }, (_, repeat) => <span key={repeat}>FULLSTACK　✳　REACT　✳　NEXT.JS　✳　NODE.JS　✳　DESIGN ENGINEERING　✳　</span>)}</div></div>
+      <section id="projects"><div className="section-head"><h2>KARYA<br />PILIHAN.</h2><p>01 — 04 / KLIK BUAT INTIP</p></div><div className="grid">{visibleProjects.map(([name, description, color, art, tags, coverUrl], index) => <article className="card" data-cursor="BUKA" role="button" tabIndex={0} key={name} onClick={event => { event.currentTarget.classList.remove("is-stamped"); void event.currentTarget.offsetWidth; event.currentTarget.classList.add("is-stamped"); setOpenProject(index); }} onAnimationEnd={event => event.currentTarget.classList.remove("is-stamped")} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.currentTarget.click(); } }}><div className={`art ${color}`}>{coverUrl ? <img className="project-cover" src={coverUrl} alt={`Cover ${name}`} /> : <><span className="mini">0{index + 1} / PILIHAN</span><div className="shape">{art}</div><span className="mini">BUILD 2026</span></>}</div><div className="card-info"><div className="card-title"><h3>{name}</h3><button type="button" onClick={event => { event.stopPropagation(); event.currentTarget.closest<HTMLElement>(".card")?.click(); }}>Buka ↗</button></div><p>{description}</p><div className="tags">{tags.map(tag => <span key={tag}>{tag}</span>)}</div></div></article>)}</div></section>
+      <section className="about" id="about"><div className="about-grid"><div className="portrait" aria-label="Foto Rasyid">{remote?.profile?.photoUrl ? <img className="profile-photo" src={remote.profile.photoUrl} alt="Rasyid Abqari Hasibuan" /> : <b>RA</b>}</div><div className="about-copy"><div className="label">02 — SEDIKIT TENTANGKU</div><h2>BUKAN<br />ROBOT.</h2><p>{remote?.profile?.bio ?? "Namaku Rasyid. Aku FullStack Developer yang suka membawa ide dari coretan pertama sampai benar-benar dipakai orang."}</p><p>Di antara API dan antarmuka, aku percaya produk bagus lahir dari rasa ingin tahu, detail kecil, dan kemauan buat terus membongkar cara lama.</p><span className="fact">FAKTA RANDOM: IDE TERBAIK SERING MUNCUL PAS JALAN KAKI.</span></div></div></section>
+      <section><div className="section-head"><h2>ALAT<br />MAIN.</h2><p>03 — TOOLBOX / BUKAN BAR PROGRESS</p></div><div className="skills-wall">{skills.map(skill => <span className="skill" key={skill}>{skill}</span>)}</div></section>
+      <section className="contact" id="contact"><div className="label">04 — PUNYA IDE? AKU PUNYA KOPI.</div><h2>AYO BIKIN<br />SESUATU<span style={{ color: "var(--acid)" }}>.</span></h2><div className="contact-row"><a className="email" href="mailto:hello@rasyid.dev">hello@rasyid.dev ↗</a><div className="socials"><a href="https://github.com" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://linkedin.com" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://behance.net" target="_blank" rel="noreferrer">Behance ↗</a></div></div></section>
+    </main><footer><span>© 2026 RASYID ABQARI HASIBUAN</span><span>DIBUAT DENGAN RASA INGIN TAHU & KOPI.</span><a href="#top">BALIK KE ATAS ↑</a></footer>
+    {openProject !== null && (() => { const [name, description, color, art, tags, coverUrl] = visibleProjects[openProject]; return <div className="project-dialog" role="dialog" aria-modal="true" aria-label={`Detail ${name}`} onMouseDown={() => setOpenProject(null)}><section className="project-dialog-card" onMouseDown={event => event.stopPropagation()}><button className="project-dialog-close" type="button" data-cursor="TUTUP" onClick={() => setOpenProject(null)}>Tutup ×</button><div className={`project-dialog-art ${color}`}>{coverUrl ? <img src={coverUrl} alt={`Cover ${name}`} /> : art}</div><p className="label">PROYEK {String(openProject + 1).padStart(2, "0")}</p><h2>{name}</h2><p>{description}</p><div className="tags">{tags.map(tag => <span key={tag}>{tag}</span>)}</div><a className="button" href="#contact" onClick={() => setOpenProject(null)}>Bahas proyek ↗</a></section></div>; })()}
+  </div>;
 }
